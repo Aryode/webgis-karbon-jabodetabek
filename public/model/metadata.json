@@ -1,0 +1,8 @@
+{
+  "model": "Gradient Tree Boost",
+  "dataset": "Sentinel-2 SR Harmonized",
+  "training": "80%",
+  "validation": "10%",
+  "testing": "10%",
+  "resolution": "100 m"
+}

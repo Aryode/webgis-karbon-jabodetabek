@@ -1,0 +1,6 @@
+{
+  "numberOfTrees": 100,
+  "shrinkage": 0.1,
+  "maxNodes": 10,
+  "seed": 42
+}
