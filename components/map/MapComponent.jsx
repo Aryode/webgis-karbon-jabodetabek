@@ -1,4 +1,3 @@
-// MapComponent.jsx
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
@@ -31,7 +30,6 @@ function ChangeView({ center, zoom }) {
   return null;
 }
 
-// Tambahkan prop onPointClick di sini
 function MapClickHandler({ onPointClick }) {
   const [clickedPos, setClickedPos] = useState(null);
   const [carbonValue, setCarbonValue] = useState(null);
@@ -46,7 +44,6 @@ function MapClickHandler({ onPointClick }) {
       setCarbonValue(null);
       setIsLoading(true);
       
-      // Reset deskripsi di dashboard saat mulai loading
       if (onPointClick) onPointClick(null); 
 
       try {
@@ -54,7 +51,6 @@ function MapClickHandler({ onPointClick }) {
         const data = await response.json();
         if (data.success) {
           setCarbonValue(data.value);
-          // Kirim data ke parent (app.jsx) setelah berhasil
           if (onPointClick) onPointClick(data.value);
         }
       } catch (error) {
@@ -74,7 +70,7 @@ function MapClickHandler({ onPointClick }) {
   return clickedPos === null ? null : (
     <Marker position={clickedPos} ref={markerRef}>
       <Popup className="font-sans shadow-lg rounded-xl">
-        <div className="text-center min-w-[140px] py-1">
+        <div className="text-center min-w-35 py-1">
           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
             Estimasi Karbon
           </p>
@@ -114,7 +110,7 @@ export default function MapComponent({
   tileUrl, 
   showCarbon, 
   carbonOpacity,
-  onPointClick // Tambahkan prop ini
+  onPointClick 
 }) {
   const defaultCenter = [-6.35, 106.85];
   const defaultZoom = 10;
@@ -143,7 +139,6 @@ export default function MapComponent({
       )}
       <ChangeView center={targetCenter} zoom={targetZoom} />
       
-      {/* Teruskan prop onPointClick ke MapClickHandler */}
       <MapClickHandler onPointClick={onPointClick} /> 
     </MapContainer>
   );

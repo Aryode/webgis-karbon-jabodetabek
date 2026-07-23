@@ -1,4 +1,3 @@
-// app.jsx
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -13,7 +12,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   BarChart,
   Bar,
@@ -23,6 +21,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { REGIONS } from "@/lib/constants";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const MapComponent = dynamic(() => import("@/components/map/MapComponent"), {
   ssr: false,
@@ -41,40 +40,38 @@ const getCarbonAnalysis = (value) => {
     return {
       label: "Rendah",
       color: "text-rose-700 bg-rose-100",
-      desc: "Indikasi tutupan vegetasi yang sangat minim. Area ini rentan terhadap peningkatan Suhu Permukaan Kota (Urban Heat Island), polusi udara yang terperangkap, dan rendahnya kapasitas resapan air permukaan."
+      desc: "Indikasi tutupan vegetasi yang sangat minim. Area ini rentan terhadap peningkatan Suhu Permukaan Kota (Urban Heat Island), polusi udara yang terperangkap, dan rendahnya kapasitas resapan air permukaan.",
     };
   }
   if (value <= 110) {
     return {
       label: "Normal",
       color: "text-blue-700 bg-blue-100",
-      desc: "Kerapatan vegetasi menengah (pertanian campuran/taman kota). Ekosistem relatif seimbang dalam menyerap sebagian emisi gas buang harian dan menjaga sirkulasi suhu lingkungan tetap stabil."
+      desc: "Kerapatan vegetasi menengah (pertanian campuran/taman kota). Ekosistem relatif seimbang dalam menyerap sebagian emisi gas buang harian dan menjaga sirkulasi suhu lingkungan tetap stabil.",
     };
   }
   return {
     label: "Tinggi",
     color: "text-emerald-700 bg-emerald-100",
-    desc: "Indikasi tutupan tajuk pohon lebat atau hutan kota yang sehat. Sangat optimal berfungsi sebagai paru-paru kota, penyerap emisi karbon utama, dan penjaga utama cadangan air tanah di area aglomerasi."
+    desc: "Indikasi tutupan tajuk pohon lebat atau hutan kota yang sehat. Sangat optimal berfungsi sebagai paru-paru kota, penyerap emisi karbon utama, dan penjaga utama cadangan air tanah di area aglomerasi.",
   };
 };
 
 export default function WebGISPage() {
   const [mapTarget, setMapTarget] = useState({ center: null, zoom: 10 });
   const [basemap, setBasemap] = useState("jalan");
-
   const [geeTileUrl, setGeeTileUrl] = useState("");
   const [showCarbon, setShowCarbon] = useState(true);
   const [carbonOpacity, setCarbonOpacity] = useState([80]);
   const [loadingCarbon, setLoadingCarbon] = useState(false);
-  const [stats, setStats] = useState({ 
-    totalKarbon: "...", 
-    r2: "...", 
-    rmse: "...", 
-    mae: "..." 
+  const [stats, setStats] = useState({
+    totalKarbon: "...",
+    r2: "...",
+    rmse: "...",
+    mae: "...",
   });
-  
-  // State baru yang lebih dinamis untuk menampung data analisis
-  const [activeAnalysis, setActiveAnalysis] = useState(null); // { title: string, value: number }
+
+  const [activeAnalysis, setActiveAnalysis] = useState(null);
 
   useEffect(() => {
     async function fetchLayers() {
@@ -88,7 +85,7 @@ export default function WebGISPage() {
               totalKarbon: data.totalKarbon.toLocaleString(),
               r2: data.r2.toFixed(2),
               rmse: data.rmse.toFixed(2),
-              mae: data.mae.toFixed(2)
+              mae: data.mae.toFixed(2),
             });
           }
           setLoadingCarbon(false);
@@ -97,26 +94,26 @@ export default function WebGISPage() {
     fetchLayers();
   }, []);
 
-  // Handler saat dropdown wilayah dipilih
   const handleRegionChange = (value) => {
     const region = REGIONS[value];
     if (region) setMapTarget({ center: region.center, zoom: region.zoom });
-    
-    const regionStat = regionalData.find(r => r.name.toLowerCase() === value.toLowerCase());
+
+    const regionStat = regionalData.find(
+      (r) => r.name.toLowerCase() === value.toLowerCase(),
+    );
     if (regionStat) {
       setActiveAnalysis({
         title: `Wilayah: ${regionStat.name}`,
-        value: regionStat.karbon
+        value: regionStat.karbon,
       });
     }
   };
 
-  // Handler saat peta diklik (menerima nilai dari MapComponent)
   const handleMapPointClick = (carbonValue) => {
     if (carbonValue !== null && carbonValue !== undefined) {
       setActiveAnalysis({
         title: "Titik Peta Terpilih",
-        value: carbonValue
+        value: carbonValue,
       });
     } else {
       setActiveAnalysis(null);
@@ -125,6 +122,8 @@ export default function WebGISPage() {
 
   return (
     <main className="relative w-full h-screen overflow-hidden bg-slate-100">
+      
+      {/* LAYER PETA */}
       <div className="absolute inset-0 z-0">
         <MapComponent
           targetCenter={mapTarget.center}
@@ -133,12 +132,15 @@ export default function WebGISPage() {
           tileUrl={geeTileUrl}
           showCarbon={showCarbon}
           carbonOpacity={carbonOpacity[0] / 100}
-          onPointClick={handleMapPointClick} // Kirim fungsi ke peta
+          onPointClick={handleMapPointClick}
         />
       </div>
 
-      <div className="absolute top-4 left-4 z-10 w-[350px] h-[calc(100vh-2rem)] pointer-events-none">
-        <Card className="h-full shadow-2xl bg-white/95 backdrop-blur-md border-none pointer-events-auto flex flex-col">
+      {/* DASHBOARD KIRI (Sudah diperbaiki) */}
+      {/* Penambahan top-4 dan bottom-4 untuk mengunci tinggi, menghindari elemen terpotong */}
+      <div className="absolute top-4 left-4 bottom-4 z-20 w-[360px] pointer-events-none flex flex-col">
+        <Card className="flex flex-col h-full rounded-2xl shadow-2xl bg-white/95 backdrop-blur-md border-none pointer-events-auto overflow-hidden">
+          
           <CardHeader className="border-b pb-4 shrink-0">
             <CardTitle className="text-xl font-bold text-slate-800">
               Web GIS Karbon
@@ -148,8 +150,10 @@ export default function WebGISPage() {
             </p>
           </CardHeader>
 
-          <ScrollArea className="flex-1 p-4">
-            <div className="space-y-6">
+          {/* Penambahan min-h-0 di sini memaksa flex-1 membaca batas tinggi layar dan memunculkan Scroll */}
+          <ScrollArea className="flex-1 min-h-0 w-full">
+            <div className="p-4 space-y-6">
+              
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                   <label className="text-xs font-semibold text-slate-700">
@@ -229,15 +233,18 @@ export default function WebGISPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="font-medium">RMSE</span>
-                  <span className="font-semibold text-slate-900">{stats.rmse} Ton/Ha</span>
+                  <span className="font-semibold text-slate-900">
+                    {stats.rmse} Ton/Ha
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="font-medium">MAE</span>
-                  <span className="font-semibold text-slate-900">{stats.mae} Ton/Ha</span>
+                  <span className="font-semibold text-slate-900">
+                    {stats.mae} Ton/Ha
+                  </span>
                 </div>
               </div>
 
-              {/* PANEL ANALISIS DINAMIS (Dari Dropdown ATAU Klik Peta) */}
               {activeAnalysis && (
                 <div className="bg-white p-3 rounded-lg border border-slate-200 shadow-sm space-y-2 relative overflow-hidden">
                   <div className="absolute top-0 left-0 w-1 h-full bg-slate-300" />
@@ -245,7 +252,9 @@ export default function WebGISPage() {
                     <h4 className="text-xs font-bold text-slate-800">
                       Analisis {activeAnalysis.title}
                     </h4>
-                    <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide ${getCarbonAnalysis(activeAnalysis.value).color}`}>
+                    <span
+                      className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide ${getCarbonAnalysis(activeAnalysis.value).color}`}
+                    >
                       {getCarbonAnalysis(activeAnalysis.value).label}
                     </span>
                   </div>
@@ -287,20 +296,22 @@ export default function WebGISPage() {
                   </ResponsiveContainer>
                 </div>
               </div>
+              
             </div>
           </ScrollArea>
         </Card>
       </div>
 
+      {/* LEGENDA KARBON BAWAH KANAN */}
       {showCarbon && geeTileUrl && (
-        <div className="absolute bottom-8 right-8 z-10 pointer-events-none">
+        <div className="absolute bottom-6 right-6 z-20 pointer-events-none">
           <Card className="p-3 shadow-xl border-none bg-white/90 backdrop-blur pointer-events-auto">
             <p className="text-[10px] font-bold text-slate-500 uppercase mb-2 text-center">
               Karbon (Ton/Ha)
             </p>
             <div className="flex items-center gap-2">
               <span className="text-xs font-medium">50</span>
-              <div className="h-3 w-40 rounded-full bg-gradient-to-r from-[#ffffcc] via-[#78c679] to-[#006837]" />
+              <div className="h-3 w-40 rounded-full bg-linear-to-r from-[#ffffcc] via-[#78c679] to-[#006837]" />
               <span className="text-xs font-medium">140</span>
             </div>
           </Card>

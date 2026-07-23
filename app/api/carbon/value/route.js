@@ -11,8 +11,6 @@ const initEarthEngine = () => {
         () => { 
           ee.initialize(null, null, 
             () => resolve(), 
-            // KUNCI PERBAIKAN: Jika server mengeluh GEE sudah aktif, 
-            // kita abaikan error-nya dan paksa resolve() agar tetap jalan.
             (err) => resolve() 
           ); 
         },
